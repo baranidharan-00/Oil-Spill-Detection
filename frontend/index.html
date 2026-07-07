@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLICKWATCH — Oil Spill Surveillance Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="scanline"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><span class="pulse-dot"></span></div>
+    <div class="brand-text">
+      <h1>SLICKWATCH</h1>
+      <p>Marine Oil Spill Surveillance — AIS + Satellite Fusion</p>
+    </div>
+  </div>
+  <div class="status-cluster" id="statusCluster">
+    <div class="status-chip" id="apiStatus"><span class="dot"></span>connecting…</div>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<main class="console">
+
+  <!-- LEFT: control panel -->
+  <section class="panel controls">
+    <div class="panel-head">
+      <span class="panel-index">01</span>
+      <h2>Data intake</h2>
+    </div>
+
+    <div class="control-block">
+      <h3>AIS track log</h3>
+      <p class="hint">CSV columns: mmsi, timestamp, lat, lon, speed, course</p>
+      <label class="filebtn">
+        <input type="file" id="aisFile" accept=".csv">
+        Choose CSV file
+      </label>
+      <div class="filename" id="aisFileName">No file — sample data ready</div>
+      <button class="run-btn" id="runAis">Analyze vessel behaviour</button>
+    </div>
+
+    <div class="control-block">
+      <h3>Satellite / SAR frame</h3>
+      <p class="hint">Grayscale or SAR-style image (PNG/JPG)</p>
+      <label class="filebtn">
+        <input type="file" id="satFile" accept="image/*">
+        Choose image file
+      </label>
+      <div class="filename" id="satFileName">No file — sample frame ready</div>
+      <button class="run-btn" id="runSat">Scan for slicks</button>
+    </div>
+
+    <div class="control-block">
+      <h3>Fusion</h3>
+      <p class="hint">Match detected slicks to nearby vessels</p>
+      <button class="run-btn secondary" id="runCorrelate" disabled>Correlate spill ↔ vessels</button>
+    </div>
+  </section>
+
+  <!-- CENTER: map + image -->
+  <section class="panel mapzone">
+    <div class="panel-head">
+      <span class="panel-index">02</span>
+      <h2>Situational map</h2>
+      <div class="legend">
+        <span><i class="sw sw-vessel"></i>vessel</span>
+        <span><i class="sw sw-risk"></i>flagged vessel</span>
+        <span><i class="sw sw-spill"></i>detected slick</span>
+      </div>
+    </div>
+    <div id="map"></div>
+
+    <div class="imagepane">
+      <div class="imagepane-head">
+        <span>Satellite frame — detection overlay</span>
+        <span id="detCount" class="badge">0 regions</span>
+      </div>
+      <div class="imagewrap">
+        <img id="satImage" alt="Upload or run detection to see the satellite frame" />
+        <div class="imageplaceholder" id="imagePlaceholder">Run "Scan for slicks" to load a frame</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: readouts -->
+  <section class="panel readouts">
+    <div class="panel-head">
+      <span class="panel-index">03</span>
+      <h2>Vessel risk board</h2>
+    </div>
+    <div id="vesselList" class="list">
+      <div class="empty-state">Run vessel analysis to populate this board.</div>
+    </div>
+
+    <div class="panel-head" style="margin-top: 22px;">
+      <span class="panel-index">04</span>
+      <h2>Spill detections</h2>
+    </div>
+    <div id="spillList" class="list">
+      <div class="empty-state">Run slick scan to populate this board.</div>
+    </div>
+
+    <div class="panel-head" style="margin-top: 22px;">
+      <span class="panel-index">05</span>
+      <h2>Source correlation</h2>
+    </div>
+    <div id="correlationList" class="list">
+      <div class="empty-state">Run correlation after both scans complete.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footbar">
+  <span>Backend: <code id="backendUrlLabel">http://localhost:5000</code></span>
+  <span>Classical CV pipeline: Otsu threshold → morphology → contour filter → land mask</span>
+  <span>First-year CSE mini-project demo</span>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
